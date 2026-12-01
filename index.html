@@ -75,48 +75,62 @@ body {
     </script>
 
     <h1>🎉 La fête du jour</h1>
-    <div id="fete">Chargement...</div>
+    <div id="prenom">Chargement...</div>
 
 
-<script>
-async function chargerFete() {
 
-    const url = "https://datesdesfetes.com/api/v1/aujourd-hui?pays=fr";
+<script type="text/javascript">
 
-    try {
-        const response = await fetch(url);
 
-        if (!response.ok) {
-            throw new Error("Erreur HTTP " + response.status);
+var xhr = new XMLHttpRequest();
+
+xhr.open(
+    "GET",
+    "https://datesdesfetes.com/api/v1/aujourd-hui?pays=fr",
+    true
+);
+
+xhr.onreadystatechange = function() {
+
+    if (xhr.readyState == 4) {
+
+        if (xhr.status == 200) {
+
+            try {
+                var resultat = JSON.parse(xhr.responseText);
+                var prenoms = resultat.donnees.prenoms;
+
+                if (prenoms.length > 0) {
+
+                    var noms = [];
+
+                    for (var i = 0; i < prenoms.length; i++) {
+                        noms.push(prenoms[i].prenom);
+                    }
+
+                    document.getElementById("prenom").innerHTML =
+                        noms.join(" / ");
+
+
+                } else {
+                    document.getElementById("prenom").innerHTML =
+                        "Aucune fête";
+                }
+
+            } catch(e) {
+                document.getElementById("prenom").innerHTML =
+                    "Erreur de lecture";
+            }
+
+        } else {
+            document.getElementById("prenom").innerHTML =
+                "Erreur serveur : " + xhr.status;
         }
-
-        const data = await response.json();
-
-        // Récupération des données
-        const donnees = data.donnees;
-        const prenoms = donnees.prenoms;
-
-
-        // Affichage du prénom
-        document.getElementById("fete").textContent =
-            prenoms.length > 0
-                ? prenoms.map(p => p.prenom).join(" / ")
-                : "Aucune fête aujourd'hui";
-
-       
-
-    } catch (error) {
-
-        document.getElementById("fete").textContent =
-            "Erreur de récupération";
-
-
-
-        console.error(error);
     }
-}
+};
 
-chargerFete();
+xhr.send();
+
 </script>
 
 </body>
